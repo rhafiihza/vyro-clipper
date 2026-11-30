@@ -1,0 +1,32 @@
+name: fix-gradlew-mode
+
+on:
+  push:
+    branches: [ slice-0-media3-crop ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fix-gradlew-mode
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    if: github.repository == 'rhafiihza/vyro-clipper'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: slice-0-media3-crop
+          fetch-depth: 0
+
+      - name: Mark gradlew executable and remove this workflow
+        run: |
+          set -euo pipefail
+          git update-index --chmod=+x gradlew
+          git rm -q .github/workflows/fix-gradlew-mode.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: mark gradlew executable and drop temporary workflow"
+          git push origin HEAD:slice-0-media3-crop
