@@ -34,6 +34,8 @@ sealed class VyroScreen {
     object Live : VyroScreen()
     object Export : VyroScreen()
     object Settings : VyroScreen()
+    /** Slice 0 harness: local video -> hardcoded 9:16 crop -> MediaStore. */
+    object EngineTest : VyroScreen()
 }
 
 @Composable
@@ -459,7 +461,7 @@ fun ExportScreen(onDone: () -> Unit) {
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onOpenEngineTest: () -> Unit = {}) {
     var lang by remember { mutableStateOf("EN") }
     var ratio by remember { mutableStateOf("9:16") }
     Column(Modifier.fillMaxSize().background(VyroBackground).verticalScroll(rememberScrollState()).padding(18.dp),
@@ -491,6 +493,13 @@ fun SettingsScreen(onBack: () -> Unit) {
             Column(Modifier.padding(13.dp)) {
                 Text("VYRO v2.0", color = VyroTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("Every Moment, Made Powerful.", color = VyroTextMuted, fontSize = 12.sp)
+            }
+        }
+        Text("Video engine", color = VyroTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        VyroCard(Modifier.fillMaxWidth(), onClick = onOpenEngineTest) {
+            Column(Modifier.padding(13.dp)) {
+                Text("Slice 0 test (9:16 crop)", color = VyroTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Crop a local MP4 and save it to Movies/VYRO", color = VyroTextMuted, fontSize = 12.sp)
             }
         }
         VyroCard(Modifier.fillMaxWidth(), onClick = {}) { Text("Open-Source Licenses", color = VyroTextPrimary, fontSize = 14.sp, modifier = Modifier.padding(13.dp)) }

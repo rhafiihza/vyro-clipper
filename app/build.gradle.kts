@@ -57,4 +57,11 @@ dependencies {
 
     // HTTP client for YouTube Data API v3
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Media3 video engine (Slice 0): Transformer + GPU effects for the 9:16 crop.
+    // This replaces the FFmpeg CLI that KlipKu shells out to.
+    val media3 = "1.4.1"
+    implementation("androidx.media3:media3-transformer:$media3")
+    implementation("androidx.media3:media3-effect:$media3")
+    implementation("androidx.media3:media3-common:$media3")
 }

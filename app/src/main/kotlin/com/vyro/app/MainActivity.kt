@@ -6,17 +6,31 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.vyro.app.ui.components.VyroTab
-import com.vyro.app.ui.screens.*
+import com.vyro.app.ui.screens.AnalyzingScreen
+import com.vyro.app.ui.screens.EditorScreen
+import com.vyro.app.ui.screens.ExportScreen
+import com.vyro.app.ui.screens.HomeScreen
+import com.vyro.app.ui.screens.LiveClipperScreen
+import com.vyro.app.ui.screens.ResultsScreen
+import com.vyro.app.ui.screens.SettingsScreen
+import com.vyro.app.ui.screens.Slice0Screen
+import com.vyro.app.ui.screens.VyroScreen
 import com.vyro.app.ui.theme.VyroBackground
 import com.vyro.app.ui.theme.VyroPrimary
 import com.vyro.app.ui.theme.VyroTheme
@@ -36,43 +50,42 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun VyroApp() {
     var showSplash by remember { mutableStateOf(true) }
-    var backStack by remember { mutableStateOf<List<VyroRoute>>(listOf(VyroRoute.Home)) }
+    var backStack by remember { mutableStateOf<List<VyroScreen>>(listOf(VyroScreen.Home)) }
 
     if (showSplash) {
         VyroSplash(onTimeout = { showSplash = false })
         return
     }
 
-    val currentRoute = backStack.last()
-    val currentTab = when (currentRoute) {
-        is VyroRoute.Home -> VyroTab.Home
-        is VyroRoute.Library -> VyroTab.Library
-        is VyroRoute.Settings -> VyroTab.Settings
-        else -> null
-    }
-
-    fun navigate(route: VyroRoute) { backStack = backStack + route }
+    fun navigate(screen: VyroScreen) { backStack = backStack + screen }
     fun goBack() { if (backStack.size > 1) backStack = backStack.dropLast(1) }
-    fun selectTab(tab: VyroTab) {
-        val route = when (tab) {
-            VyroTab.Home -> VyroRoute.Home
-            VyroTab.Library -> VyroRoute.Library
-            VyroTab.Settings -> VyroRoute.Settings
-        }
-        backStack = listOf(route)
-    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = VyroBackground) {
-        when (val route = currentRoute) {
-            is VyroRoute.Home -> HomeScreen(onNavigate = ::navigate, onTabSelect = ::selectTab, currentTab = VyroTab.Home)
-            is VyroRoute.Library -> LibraryScreen(onNavigate = ::navigate, onTabSelect = ::selectTab, currentTab = VyroTab.Library)
-            is VyroRoute.Settings -> SettingsScreen(onBack = ::goBack, onTabSelect = ::selectTab, currentTab = VyroTab.Settings)
-            is VyroRoute.Analyzing -> AnalyzingScreen(onComplete = { navigate(VyroRoute.Results) }, onBack = ::goBack)
-            is VyroRoute.Results -> ResultsScreen(onBack = ::goBack, onEdit = { navigate(VyroRoute.Editor) })
-            is VyroRoute.Editor -> EditorScreen(clipIndex = 0, onBack = ::goBack, onExport = { navigate(VyroRoute.Export) })
-            is VyroRoute.Live -> LiveClipperScreen(onBack = ::goBack, onEdit = { navigate(VyroRoute.Editor) })
-            is VyroRoute.Export -> ExportScreen(onBack = ::goBack, onPublish = { navigate(VyroRoute.Publish) })
-            is VyroRoute.Publish -> PublishScreen(onBack = ::goBack)
+        when (val screen = backStack.last()) {
+            is VyroScreen.Home -> HomeScreen(nav = ::navigate)
+            is VyroScreen.Analyzing -> AnalyzingScreen(
+                onComplete = { backStack = listOf(VyroScreen.Results) },
+                onCancel = ::goBack,
+            )
+            is VyroScreen.Results -> ResultsScreen(
+                onBack = ::goBack,
+                onEdit = { index -> navigate(VyroScreen.Editor(index)) },
+            )
+            is VyroScreen.Editor -> EditorScreen(
+                clipIndex = screen.clipIndex,
+                onBack = ::goBack,
+                onExport = { navigate(VyroScreen.Export) },
+            )
+            is VyroScreen.Live -> LiveClipperScreen(
+                onBack = ::goBack,
+                onEdit = { navigate(VyroScreen.Editor(0)) },
+            )
+            is VyroScreen.Export -> ExportScreen(onDone = ::goBack)
+            is VyroScreen.Settings -> SettingsScreen(
+                onBack = ::goBack,
+                onOpenEngineTest = { navigate(VyroScreen.EngineTest) },
+            )
+            is VyroScreen.EngineTest -> Slice0Screen(onBack = ::goBack)
         }
     }
 }
